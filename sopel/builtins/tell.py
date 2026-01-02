@@ -188,6 +188,10 @@ def f_remind(bot, trigger):
     else:
         tellee = trigger.group(3).rstrip('.,:;').lstrip('@')
 
+    # Do not handle `.tell me ...` here; let other plugins/modules implement it.
+    if tellee.lower() == 'me':
+        return
+
     if not tellee:
         bot.reply("%s whom?" % verb)
         return
@@ -217,7 +221,7 @@ def f_remind(bot, trigger):
         bot.reply("I'm here now; you can %s me whatever you want!" % verb)
         return
 
-    if tellee not in (bot.make_identifier(teller), bot.nick, 'me'):
+    if tellee not in (bot.make_identifier(teller), bot.nick):
         tz = get_timezone(bot.db, bot.config, None, tellee)
         timenow = format_time(bot.db, bot.config, tz, tellee)
         with bot.memory['tell_lock']:
@@ -233,7 +237,7 @@ def f_remind(bot, trigger):
     elif bot.make_identifier(teller) == tellee:
         bot.reply('You can %s yourself that.' % verb)
     else:
-        bot.reply("Hey, I'm not as stupid as Monty you know!")
+        bot.reply("I'm here now; you can %s me whatever you want!" % verb)
 
 
 def get_nick_reminders(reminders, nick):
